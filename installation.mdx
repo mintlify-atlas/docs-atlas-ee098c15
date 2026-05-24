@@ -1,0 +1,92 @@
+---
+title: "Install 9900dis from a binary release or from source"
+description: "Install 9900dis from a pre-built binary release or run it directly from source using Python 3.12 and pipenv on any supported platform."
+---
+
+9900dis is available as a self-contained binary release for each platform, or you can run it directly from source if you prefer. The binary release is the quickest path: download, extract, and run. Running from source requires Python 3.12 and pipenv, but gives you full access to the code.
+
+<Tabs>
+  <Tab title="Binary release">
+    The binary release is a single executable file built with PyInstaller. It has no external dependencies.
+
+    <Steps>
+      <Step title="Download the release archive">
+        Download the release zip for your platform from the project's releases page. Each archive contains a single executable named `9900dis` (macOS and Linux) or `9900dis.exe` (Windows).
+      </Step>
+      <Step title="Extract the archive">
+        Extract the zip file to a directory of your choice. You will find a single binary file inside — no installer or additional files are needed.
+      </Step>
+      <Step title="Verify the installation">
+        Run the binary with the `--help` flag to confirm it works:
+
+        ```bash
+        9900dis --help
+        ```
+
+        On Windows:
+
+        ```text
+        9900dis.exe --help
+        ```
+
+        You should see the usage information printed to the terminal.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="From source">
+    Running from source requires Python 3.12 and pipenv. The steps below apply to all platforms.
+
+    <Steps>
+      <Step title="Install Python 3.12 and pipenv">
+        Install Python 3.12 from [python.org](https://www.python.org/downloads/) or your platform's package manager. Then install pipenv:
+
+        ```bash
+        pip install pipenv
+        ```
+
+        The exact steps vary by platform; consult your system's documentation if needed.
+      </Step>
+      <Step title="Clone or download the repository">
+        Clone the repository or download and extract the source archive to a local directory.
+
+        ```bash
+        git clone https://github.com/caljer1/9900dis.git
+        cd 9900dis
+        ```
+      </Step>
+      <Step title="Create the virtual environment">
+        Use pipenv to create an isolated Python 3.12 environment and install dependencies:
+
+        ```bash
+        pipenv install --python 3.12
+        ```
+      </Step>
+      <Step title="Enter the virtual environment shell">
+        ```bash
+        pipenv shell
+        ```
+      </Step>
+      <Step title="Run the disassembler">
+        With the virtual environment active, run the disassembler using the Python entry point:
+
+        ```bash
+        python src/disassem/main.py --help
+        ```
+
+        The usage information confirms the tool is ready.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Requirements
+
+| Requirement | Version | Notes |
+|-------------|---------|-------|
+| Python | 3.12 | Required for running from source |
+| pipenv | any recent | Manages the virtual environment and dependencies |
+| click | latest | CLI framework, installed automatically by pipenv |
+
+<Note>
+  The binary release is built using PyInstaller, which bundles the Python interpreter and all dependencies into a single executable. You do not need Python installed to use the binary release.
+</Note>

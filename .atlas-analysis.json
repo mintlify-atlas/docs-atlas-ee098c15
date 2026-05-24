@@ -1,0 +1,70 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "9900dis",
+  "projectDescription": "An iterative TMS9900/TMS9995 disassembler that produces annotatable assembly listings, allowing users to mark up entry points, labels, equates, and data regions and re-run to produce progressively refined output.",
+  "theme": "aspen",
+  "primaryColor": "#2D6A9F",
+  "lightColor": "#5BA3D9",
+  "darkColor": "#1A3F5C",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Usage Guide",
+            "pages": [
+              "usage/command-reference",
+              "usage/iterative-workflow",
+              "usage/annotation-format"
+            ]
+          },
+          {
+            "group": "Annotation Reference",
+            "pages": [
+              "annotations/labels",
+              "annotations/equates",
+              "annotations/data-and-comments"
+            ]
+          },
+          {
+            "group": "CPU Reference",
+            "pages": [
+              "cpu/tms9900-instructions",
+              "cpu/tms9995-extensions"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Disassembles TMS9900 and TMS9995 binary ROMs to reassemblable xas99-compatible assembly listings",
+    "Iterative workflow: re-run with an annotated listing to incorporate labels, equates, data hints, and comments",
+    "Supports custom base address (--aorg) for ROMs loaded at non-zero addresses",
+    "Symbolic label substitution: addresses referenced in instructions are replaced with user-defined labels",
+    "Equate support: named constants replace raw hex values in operands",
+    "Data format override: mark any word as DATA to prevent instruction decoding",
+    "Comment preservation: inline comments are captured and re-emitted on subsequent runs",
+    "Packaged as a single self-contained binary via PyInstaller for Windows and other platforms"
+  ],
+  "publicApiSurface": [
+    "main.py --rom PATH --listing PATH [--aorg ADDRESS] [--cpu {9900|9995}]",
+    "--rom PATH: binary ROM file to disassemble",
+    "--listing PATH: output assembly listing file",
+    "--aorg ADDRESS: base address of the ROM in hex (e.g. 0x6000)",
+    "--cpu TEXT: CPU variant, either '9900' (default) or '9995'",
+    "f:data format hint: forces a word to be emitted as a DATA directive",
+    "EQU directive in listing: defines named constants for address substitution",
+    "Label column in listing: associates a symbol with a program counter address",
+    "Inline comment syntax: text after second ';' is preserved across runs"
+  ]
+}

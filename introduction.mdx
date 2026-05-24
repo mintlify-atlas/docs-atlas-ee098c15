@@ -1,0 +1,65 @@
+---
+title: "9900dis: Iterative TMS9900/TMS9995 ROM Disassembler"
+description: "9900dis is a command-line disassembler for TMS9900 and TMS9995 ROMs that produces xas99-compatible assembly listings through an iterative annotation workflow."
+---
+
+9900dis is an iterative disassembler for TMS9900 and TMS9995 CPUs. It reads a binary ROM file and produces an assembly listing that is compatible with the xas99 assembler from the xdt99 tool suite. The tool is designed specifically for annotating system ROMs: you run the disassembler, mark up entry points and data regions in the output file, then re-run it to incorporate your annotations into a cleaner listing. Repeat until the output is as readable as you need it to be.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Iterative workflow" icon="arrows-rotate">
+    Output files are fed back as input. Labels, equates, format hints, and comments you add are preserved and used on every subsequent run.
+  </Card>
+  <Card title="TMS9900 and TMS9995 support" icon="microchip">
+    Disassemble ROMs targeting either the TMS9900 or the TMS9995 CPU. Select the target with the `--cpu` option.
+  </Card>
+  <Card title="Label and equate substitution" icon="tag">
+    Define symbolic labels at any program counter address and equates for memory-mapped addresses. References throughout the listing are rewritten to use those symbols automatically.
+  </Card>
+  <Card title="Data format hints" icon="database">
+    Mark any word as `DATA` with an `f:data` annotation. On the next run, the disassembler treats it as a data word instead of an instruction, freeing up subsequent bytes for correct decoding.
+  </Card>
+  <Card title="Comment preservation" icon="comment">
+    Inline comments appended after a second semicolon are captured and reproduced on every run, so your notes follow the code through each iteration.
+  </Card>
+  <Card title="Binary releases via PyInstaller" icon="box-archive">
+    Pre-built single-file executables are available for each platform. No Python installation required to run the binary release.
+  </Card>
+</CardGroup>
+
+## Supported CPUs
+
+9900dis supports two CPU variants selected with the `--cpu` flag.
+
+| CPU | Flag | Notes |
+|-----|------|-------|
+| TMS9900 | `--cpu 9900` (default) | Standard 16-bit TI CPU used in the TI-99/4A home computer and related hardware |
+| TMS9995 | `--cpu 9995` | Enhanced variant with additional instructions and on-chip RAM |
+
+When no `--cpu` flag is provided, 9900dis defaults to `9900`.
+
+## Output format
+
+Every disassembled line follows this structure:
+
+```text
+      	SOCB    @>028a,r2        ; pc:>0000 w:>f0a0
+```
+
+The fields are:
+
+- **Label column** — empty unless you have defined a label for this address.
+- **Mnemonic** — the TMS9900 instruction (`SOCB` in this example).
+- **Operands** — the decoded operands (`@>028a,r2`).
+- **`pc:>xxxx`** — the program counter value (ROM offset + base address) for this instruction.
+- **`w:>xxxx`** — the raw 16-bit word at that address in the ROM.
+
+Optional fields appended to the comment:
+
+- **`f:data`** — format hint you add to force `DATA` treatment on the next run.
+- **`; your comment`** — free-form comment after a second semicolon, preserved across runs.
+
+<Note>
+  The output is designed to assemble without modification using `xas99.py` from the [xdt99 tool suite](https://github.com/endlos99/xdt99). Labels, equates, and mnemonics all follow xas99 syntax conventions.
+</Note>

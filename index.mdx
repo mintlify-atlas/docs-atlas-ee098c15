@@ -1,133 +1,58 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "9900dis: Iterative TMS9900 and TMS9995 ROM Disassembler"
+description: "9900dis is an iterative disassembler for TMS9900 and TMS9995 CPUs that produces annotatable assembly listings you can refine across multiple runs."
 ---
 
-## Setting up
+9900dis is a command-line disassembler for Texas Instruments TMS9900 and TMS9995 CPUs. It reads a binary ROM file and produces an assembly listing compatible with the xas99 assembler from the xdt99 tool suite. What makes it unique is its iterative approach: the output file can be edited to add labels, equates, data hints, and comments, then fed back in as input — each re-run incorporates your annotations and produces progressively richer, more readable output.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install 9900dis from a binary release or run it directly from Python source
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Disassemble your first ROM in minutes with a step-by-step walkthrough
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Command reference" icon="terminal" href="/usage/command-reference">
+    Full documentation for all CLI flags: --rom, --listing, --aorg, --cpu
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Iterative workflow" icon="arrows-rotate" href="/usage/iterative-workflow">
+    Learn how to refine output across multiple disassembly passes
   </Card>
-</Columns>
+  <Card title="Annotation reference" icon="pen-to-square" href="/usage/annotation-format">
+    Complete syntax for labels, equates, data hints, and inline comments
+  </Card>
+  <Card title="CPU instructions" icon="microchip" href="/cpu/tms9900-instructions">
+    Full TMS9900 instruction set decoded by 9900dis
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+9900dis reads a binary ROM and decodes each word using the TMS9900 instruction encoding rules. The first pass produces a complete but unannotated listing. From there, you incrementally mark up the file to guide subsequent passes.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Disassemble the ROM">
+    Run 9900dis with your ROM file and a target listing path. Specify the load address with `--aorg` if the ROM is not at `0x0000`.
 
-## Make your content agent ready
+    ```bash
+    9900dis --aorg 6000 --rom sys.bin --listing sys.asm
+    ```
+  </Step>
+  <Step title="Annotate the listing">
+    Open `sys.asm` in a text editor. Add labels to known entry points, define equates for hardware registers, mark data words with `f:data`, and add inline comments.
+  </Step>
+  <Step title="Re-run the disassembler">
+    Run the same command again. 9900dis reads back your annotations and replaces raw hex addresses with your symbolic names across the entire listing.
 
-Make your docs work for humans and AI agents alike.
+    ```bash
+    9900dis --aorg 6000 --rom sys.bin --listing sys.asm
+    ```
+  </Step>
+  <Step title="Repeat until readable">
+    Continue annotating and re-running until the listing is fully documented. The output reassembles cleanly with xas99.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  9900dis output is designed to round-trip through the xas99 assembler from the xdt99 tool suite. The generated listing can be reassembled to produce a byte-identical binary.
+</Note>

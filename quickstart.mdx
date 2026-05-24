@@ -1,81 +1,114 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Quickstart: disassemble your first ROM with 9900dis"
+description: "Learn how to go from a raw binary ROM file to a fully annotated, symbol-rich assembly listing in a few iterative passes using 9900dis."
 ---
 
-## Get started in three steps
+This quickstart walks you through the core 9900dis workflow: run an initial disassembly pass, read the output, add labels and equates, and re-run to get a progressively more readable listing. By the end you will understand how the iterative annotation loop works and be ready to apply it to your own ROM files.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  Before you begin, make sure 9900dis is installed and accessible on your PATH (or that you know the full path to the binary). You will also need a binary ROM file to disassemble. See [installation](/installation) if you have not set up 9900dis yet.
+</Note>
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Run the first pass">
+    Run 9900dis with the base address of your ROM (`--aorg`), the input binary (`--rom`), and the output listing file (`--listing`):
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    9900dis --aorg 6000 --rom sys.bin --listing sys.asm
+    ```
 
-### Step 2: Deploy your changes
+    - `--aorg 6000` sets the base address to `>6000` in hex. This is the address the ROM is mapped to in the CPU's address space. The disassembler uses it to compute the correct program counter value for each instruction.
+    - `--rom sys.bin` is the input binary file.
+    - `--listing sys.asm` is the output file. If it does not exist it will be created. If it already exists, any annotations you have added will be read back and preserved.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    After the first run, `sys.asm` contains a raw listing with no symbolic information.
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Examine the raw output">
+    Open `sys.asm` in a text editor. A typical raw output line looks like this:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```text
+          	SOCB    @>028a,r2        ; pc:>0000 w:>f0a0
+    ```
 
-### Step 3: Go live
+    Each line contains:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    - The decoded mnemonic and operands (`SOCB @>028a,r2`).
+    - A comment with two fields: `pc:>0000` is the program counter (ROM base address plus offset), and `w:>f0a0` is the raw 16-bit word stored at that address.
+
+    At this stage all addresses are numeric. The iterative workflow is about replacing those numbers with meaningful symbols.
+  </Step>
+
+  <Step title="Add a label">
+    Identify a line whose address you know to be an entry point. Add a label in the label column (the text before the mnemonic, separated by a tab):
+
+    ```text
+    RESET 	DATA    >f0a0            ; pc:>0000 w:>f0a0 f:data
+    ```
+
+    Two things were done here:
+
+    1. The label `RESET` was added to the left of the mnemonic.
+    2. The `f:data` format hint was appended to the comment to tell the disassembler to treat this word as a data value rather than an instruction on the next run.
+
+    Labels are associated with the `pc` value on that line. Save the file.
+  </Step>
+
+  <Step title="Re-run and see the improvement">
+    Run the disassembler again with the same arguments:
+
+    ```bash
+    9900dis --aorg 6000 --rom sys.bin --listing sys.asm
+    ```
+
+    The disassembler reads back `sys.asm`, picks up the `RESET` label at address `>0000`, and rewrites every reference to that address using the symbol. For example, a `BLWP` instruction elsewhere in the ROM that previously read:
+
+    ```text
+          	BLWP    @>0000           ; pc:>0824 w:>0420
+    ```
+
+    now reads:
+
+    ```text
+          	BLWP    @RESET           ; pc:>0824 w:>0420
+    ```
+
+    Every reference to `>0000` throughout the listing is replaced with `@RESET` automatically.
+  </Step>
+
+  <Step title="Add an equate">
+    For memory-mapped I/O addresses and other constants that are not inside the ROM itself, use an equate. Add a line anywhere in the listing (typically near the top):
+
+    ```text
+    VDPIO	EQU	>E000
+    ```
+
+    Re-run the disassembler. Any instruction that references the address `>E000` as an operand will now use the symbolic name:
+
+    ```text
+    	MOVB	@VDPIO,r8
+    ```
+
+    instead of the raw address:
+
+    ```text
+    	MOVB	@>E000,r8
+    ```
+
+    Repeat this process — adding labels, equates, `f:data` hints, and comments — across as many passes as needed until the listing is as readable as you require.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Iterative workflow" icon="arrows-rotate" href="/usage/iterative-workflow">
+    Learn the full iterative annotation loop and strategies for identifying entry points in complex ROMs.
+  </Card>
+  <Card title="Annotation format" icon="pen-to-square" href="/usage/annotation-format">
+    Complete reference for labels, equates, format hints, and inline comments.
+  </Card>
+  <Card title="Command reference" icon="terminal" href="/usage/command-reference">
+    All command-line options for 9900dis, including `--aorg`, `--cpu`, and `--version`.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
